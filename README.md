@@ -41,8 +41,10 @@ docx_service/
 ├── Dockerfile.mcp          # MCP Server Container
 ├── docker-compose.yml      # Orchestrierung
 │
-├── templates/              # BHK Template
-│   └── bhk-base.docx
+├── templates/              # BHK Templates
+│   ├── BHK_Referenz.docx   # Standard: Formatvorlagen V2 ohne Briefkopf
+│   ├── BHK_Briefkopf.docx  # mit Briefkopf, Platzhalter {{text}}
+│   └── bhk-base.docx       # alte Vorlage (Legacy-Modus)
 │
 ├── .env.example           # Environment Template
 ├── README.md              # Diese Datei
@@ -173,25 +175,38 @@ Für Mistral Chat MCP Integration (siehe NGINX_SETUP.md).
 
 ## 🎨 BHK-Formatierung
 
-### Markdown → DOCX Konvertierung
+### Markdown → DOCX Konvertierung (Formatvorlagen V2)
 
-| Markdown | DOCX Output |
-|----------|-------------|
-| `### Überschrift` | **Fetter Text** mit BHK_Standard Style |
-| `- Liste` | Bullet-Liste (•) mit BHK_Standard |
-| `**fett**` | Fettdruck im Text |
-| `*kursiv*` | Kursiv im Text |
-| Normaler Absatz | BHK_Standard Paragraph |
+Mit der Vorlage `templates/BHK_Referenz.docx` (Standard) setzt der Dienst Markdown auf die
+BHK-Formatvorlagen. Word nummeriert Gliederung, Randzähler und Listen selbst.
+
+| Markdown | Formatvorlage | Ergebnis |
+|----------|---------------|----------|
+| `#` … `#####` | Überschrift 1–5 | I. / 1. / a. / aa. / i. (Handnummern im Text werden entfernt) |
+| `######`, `#######` | Überschrift 6–7 | (1) / (a) |
+| erster Absatz nach Überschrift | Erster Absatz | Arial 11, Blocksatz, 1,3-zeilig |
+| Absatz | Textkörper | wie oben |
+| `1.` mit ganzen Absätzen | Randzahl | 1. 2. 3., läuft durch das Dokument |
+| `1.` mit kurzen Einträgen, `1)` | Listennummer (2) | 1.) / a.), jeder Block beginnt neu |
+| `- Punkt` | Aufzählungszeichen (2) | – / • |
+| weiterer Absatz in einem Listenpunkt | Listenfortsetzung (2) | ohne Zahl, bündig mit dem Listentext |
+| `> Zitat` | Zitat | eingerückt, kursiv |
+| `**fett**`, `_kursiv_` | – | Fett, kursiv (auch verschachtelt) |
+
+Als „ganze Absätze" gilt eine `1.`-Liste, wenn ein Punkt mehrere Absätze hat oder die Punkte im Schnitt
+mindestens 120 Zeichen lang sind.
 
 ### Template
 
-Das System verwendet `templates/bhk-base.docx` als Basis-Template mit folgenden Styles:
+Standard ist `templates/BHK_Referenz.docx`: nur die BHK-Formatvorlagen, ohne Briefkopf (Umgebungsvariable
+`TEMPLATE_PATH`). Weitere Vorlagen:
 
-- **BHK_Standard** - Haupt-Absatzformat (primär)
-- **BHK_Struktur** - Strukturelemente
-- **BHKVertrag** - Vertragsformat (optional)
+- `templates/BHK_Briefkopf.docx` – mit Briefkopf; der Text wird an der Stelle `{{text}}` eingesetzt.
+- `templates/bhk-base.docx` – alte Vorlage; der Dienst fällt dann automatisch auf das bisherige
+  Verhalten zurück (alles in BHK_Standard, Nummern als Text).
 
-Eigene Templates können durch Ersetzen von `bhk-base.docx` eingebunden werden.
+Den Modus erkennt der Dienst an der Formatvorlage „Randzahl" in der Vorlage. Beschreibung aller
+Formatvorlagen: `Vorlagen_V2/KURZANLEITUNG.md`.
 
 ---
 
@@ -369,7 +384,7 @@ docker-compose down --volumes=false
 **Lösung:** Template Volume prüfen
 ```bash
 docker exec mcp-docx-server ls -la /app/templates/
-# Sollte bhk-base.docx zeigen
+# Sollte BHK_Referenz.docx zeigen
 ```
 
 ### Problem: MCP Server nicht erreichbar

@@ -7,6 +7,9 @@ import logging
 from datetime import datetime
 from docx import Document
 
+# Configure logging
+logger = logging.getLogger(__name__)
+
 # Import BHK formatter
 try:
     from bhk_formatter import BHKFormatter
@@ -14,9 +17,6 @@ try:
 except ImportError:
     logger.warning("BHKFormatter not available - falling back to plain text mode")
     HAS_BHK_FORMATTER = False
-
-# Configure logging
-logger = logging.getLogger(__name__)
 
 def generate_docx_from_text(text, output_folder, template_path=None, custom_filename=None, use_bhk_format=True):
     """

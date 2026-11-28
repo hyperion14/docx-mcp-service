@@ -28,7 +28,7 @@ load_dotenv()
 UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", "/app/docx_files")
 ARCHIVE_FOLDER = os.getenv("ARCHIVE_FOLDER", "/app/archive")
 PUBLIC_URL = os.getenv("PUBLIC_URL", "http://mcp.eunomialegal.de")
-TEMPLATE_PATH = os.getenv("TEMPLATE_PATH", "/app/templates/bhk-base.docx")
+TEMPLATE_PATH = os.getenv("TEMPLATE_PATH", "/app/templates/BHK_Referenz.docx")
 
 # Ensure directories exist
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
@@ -62,8 +62,15 @@ def generate_docx_document(text: str) -> str:
     
     Verwenden Sie dieses Tool SOFORT, wenn der Nutzer die Erstellung eines Word-Dokuments wünscht.
 
+    Den Text als Markdown übergeben. Die Word-Vorlage nummeriert selbst:
+    - Gliederung nur mit Überschriften: # → I., ## → 1., ### → a., #### → aa., ##### → i.
+      Überschriften NICHT selbst nummerieren (kein "I.", "1.", "a." im Überschriftentext).
+    - Randzähler im Schriftsatz: nummerierte Absätze mit "1." (ganze Absätze, laufen durch).
+    - Kurze Aufzählungen: "- Punkt" (Spiegelstrich) oder "1) Punkt" (wird zu 1.), 2.) …).
+    - Zitate mit "> ", Hervorhebungen mit **fett** und _kursiv_.
+
     Args:
-        text: Der Text für das Dokument (Pflichtfeld)
+        text: Der Text für das Dokument im Markdown-Format (Pflichtfeld)
 
     Returns:
         str: Statusmeldung mit Download-Link

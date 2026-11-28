@@ -66,7 +66,8 @@ aber aus dem Schnellformatvorlagen-Katalog entfernt.
 Gliederung ausschließlich mit Markdown-Überschriften (#, ##, ###, ####, #####).
 Überschriften NICHT selbst nummerieren (kein "I.", "1.", "a." im Überschriftentext) –
 die Nummerierung erzeugt die Word-Vorlage automatisch.
-Aufzählungen mit "-" oder "1)". Zitate mit ">".
+Randzähler im Schriftsatz: ganze Absätze mit "1.".
+Kurze Aufzählungen mit "-" oder "1)". Zitate mit ">".
 ```
 
 ## Bekannte Grenzen
@@ -74,7 +75,8 @@ Aufzählungen mit "-" oder "1)". Zitate mit ">".
 * **„aa."** wird über das Nummernmuster `%4%4.` erzeugt. Word stellt das als aa., bb. dar;
   **LibreOffice zeigt „a%4%4."**. Vor dem Rollout bitte in Word prüfen.
 * Pandoc-Exporte erzeugen Aufzählungen mit eigener Nummerierung; Schrift und Abstände kommen aus der
-  Vorlage *Compact*. Randzähler aus KI-Texten gibt es nur über den MCP-Dienst.
+  Vorlage *Compact*. Randzähler aus KI-Texten gibt es nur über den MCP-Dienst
+  (`bhk_formatter.py`, Vorlage `templates/BHK_Referenz.docx`).
 
 ## Vorlage neu erzeugen
 
