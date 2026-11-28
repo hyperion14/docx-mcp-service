@@ -44,7 +44,7 @@ DOCKER_IP = os.getenv("DOCKER_IP", "http://localhost:5000")
 PUBLIC_URL = os.getenv("PUBLIC_URL", DOCKER_IP)
 
 # Optional: Template path for advanced DOCX formatting
-TEMPLATE_PATH = os.getenv("TEMPLATE_PATH", "/app/templates/bhk-base.docx")
+TEMPLATE_PATH = os.getenv("TEMPLATE_PATH", "/app/templates/BHK_Referenz.docx")
 
 
 def verify_api_key(request):

@@ -465,6 +465,9 @@ def add_marks(header):
 def main(*args):
     """build.py [--din-anschriftfeld] <quelle> <ziel.docx|ziel.dotx> [<ziel.dotx>]
 
+    --ohne-briefkopf (nur Blanko-Systemvorlagen): Referenzdokument ohne Kopf-/Fußzeilen und mit
+    normalen Rändern – nur Formatvorlagen und Listen. Vorlage für den MCP-Dienst und für KI-Exporte.
+
     --din-anschriftfeld (nur Blanko-Systemvorlagen): leere Kopfzeilenabsätze auf Seite 1 entfernen und
     den oberen Rand auf 45 mm setzen, damit der AnNoText-Textbaustein „Adresse" exakt bei 45 mm
     (Beginn Anschriftfeld DIN 5008 Form B) einsetzt. Gehört zum Textbaustein-Entwurf v2.
@@ -473,13 +476,25 @@ def main(*args):
     din = "--din-anschriftfeld" in args
     if din:
         args.remove("--din-anschriftfeld")
+    ohne_bk = "--ohne-briefkopf" in args
+    if ohne_bk:
+        args.remove("--ohne-briefkopf")
     src, dst_docx = args[0], args[1]
     dst_dotx = args[2] if len(args) > 2 else None
     with tempfile.TemporaryDirectory() as t:
-        _build(Path(t), src, dst_docx, dst_dotx, din)
+        _build(Path(t), src, dst_docx, dst_dotx, din, ohne_bk)
 
 
-def _build(tmp, src, dst_docx, dst_dotx, din=False):
+def strip_letterhead(doc):
+    """Referenzdokument: Kopf-/Fußzeilen und Seite-1-Sonderlayout entfernen, normale Ränder."""
+    doc = re.sub(r"<w:(?:header|footer)Reference [^>]*/>", "", doc)
+    doc = doc.replace("<w:titlePg/>", "")
+    doc = re.sub(r"<w:pgMar [^>]*/>", '<w:pgMar w:top="1418" w:right="1418" w:bottom="1134" w:left="1418" '
+                 'w:header="709" w:footer="709" w:gutter="0"/>', doc)
+    return doc
+
+
+def _build(tmp, src, dst_docx, dst_dotx, din=False, ohne_bk=False):
     with zipfile.ZipFile(src) as z:
         z.extractall(tmp)
     wd = tmp / "word"
@@ -503,6 +518,9 @@ def _build(tmp, src, dst_docx, dst_dotx, din=False):
     blanko = "<w:tbl>" not in doc
     if not blanko:
         doc = build_document(doc)
+        (wd / "document.xml").write_text(doc, encoding="utf-8")
+    if blanko and ohne_bk:
+        doc = strip_letterhead(doc)
         (wd / "document.xml").write_text(doc, encoding="utf-8")
     if blanko and din:
         doc = doc.replace('w:top="2665"', 'w:top="2552"', 1)
