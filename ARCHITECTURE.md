@@ -249,7 +249,7 @@ class BHKFormatter:
 ┌─────────────────────────────────────────────────────────┐
 │ 4. DOCX Backend → docx_logic.py                         │
 │    • generate_docx_from_text()                          │
-│    • Template laden (bhk-base.docx)                     │
+│    • Template laden (BHK_Referenz.docx)                 │
 │    • BHKFormatter initialisieren                        │
 └────────────────────────┬────────────────────────────────┘
                          │
@@ -375,9 +375,13 @@ networks:
 
 ### Template Struktur
 
-**Datei:** `templates/bhk-base.docx`
+**Datei:** `templates/BHK_Referenz.docx` (Formatvorlagen V2, Standard)
 
-**Verfügbare Styles:**
+Enthält die Vorlage die Formatvorlage `Randzahl`, setzt `bhk_formatter.py` Markdown auf Überschrift 1–7,
+Textkörper, Randzahl, Listennummer, Aufzählungszeichen, Listenfortsetzung und Zitat (siehe README,
+Abschnitt „BHK-Formatierung"). Sonst gilt das bisherige Verhalten:
+
+**Legacy-Vorlage `templates/bhk-base.docx` – verfügbare Styles:**
 - `BHK_Standard` ← **Primär verwendet**
 - `BHK_Struktur`
 - `BHKVertrag`
@@ -570,7 +574,7 @@ docker logs -f docx-generator
 - ✅ `.env` konfiguriert (API Keys)
 - ✅ Nginx Reverse Proxy konfiguriert
 - ✅ SSL/TLS Zertifikate (Let's Encrypt)
-- ✅ Template vorhanden (`templates/bhk-base.docx`)
+- ✅ Template vorhanden (`templates/BHK_Referenz.docx`)
 - ✅ Health Checks aktiv
 - ✅ Volume Mounts korrekt
 - ✅ Firewall-Regeln (Ports 80, 443)

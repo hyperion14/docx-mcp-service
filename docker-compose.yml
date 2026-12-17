@@ -44,7 +44,7 @@ services:
       - DOCKER_IP=http://docx-generator:5000
       - DOCKER_API_KEY=${DOCKER_API_KEY}
       - PUBLIC_URL=${PUBLIC_URL:-https://mcp.eunomialegal.de}
-      - TEMPLATE_PATH=/app/templates/bhk-base.docx
+      - TEMPLATE_PATH=/app/templates/BHK_Referenz.docx
     env_file:
       - .env
     depends_on:
